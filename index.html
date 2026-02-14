@@ -362,26 +362,18 @@
         const captionDiv = document.getElementById('caption-container');
         
        /* --- Built-in Audio --- */
-	const bgAudio = new Audio("bg.mp3");
-	const voiceAudio = new Audio("voiceover.mp4");
+	const bgAudio = new Audio("./bg.mp3");
+	const voiceAudio = new Audio("./voiceover.mp3");
 
 	bgAudio.loop = true;
 	bgAudio.volume = 0.5;
-// allow sound after first interaction (the button click counts)
-	// Unlock audio permission WITHOUT actually playing sound
-document.body.addEventListener("click", () => {
-    bgAudio.muted = true;
-    voiceAudio.muted = true;
+	voiceAudio.volume = 1;
 
-    bgAudio.play().then(()=> bgAudio.pause()).catch(()=>{});
-    voiceAudio.play().then(()=> voiceAudio.pause()).catch(()=>{});
+// Prevent browser auto buffering weird behavior
+bgAudio.preload = "auto";
+voiceAudio.preload = "auto";
 
-    bgAudio.currentTime = 0;
-    voiceAudio.currentTime = 0;
 
-    bgAudio.muted = false;
-    voiceAudio.muted = false;
-}, { once:true });
 
 
    
@@ -535,12 +527,12 @@ document.body.addEventListener("click", () => {
             uiLayer.style.opacity = 0;
             setTimeout(() => uiLayer.style.display = 'none', 1000);
 
-            // Play Audio
-            if(bgAudio) bgAudio.play();
-            if(voiceAudio) {
-                // Delay voice slightly for dramatic effect
-                setTimeout(() => voiceAudio.play(), 1000);
-            }
+           bgAudio.currentTime = 0;
+	bgAudio.play();
+
+	voiceAudio.currentTime = 0;
+	setTimeout(() => voiceAudio.play(), 1000);
+
 
             createSpace();
             startPeeping();
@@ -600,8 +592,23 @@ captions.forEach((text, index) => {
             }, 14000); // Adjust this delay to match end of audio
         }
 
-        startBtn.addEventListener('click', runCinematic);
+		startBtn.addEventListener('click', async () => {
+
+    // unlock audio on user interaction
+    try {
+        await bgAudio.play();
+        bgAudio.pause();
+        bgAudio.currentTime = 0;
+
+        await voiceAudio.play();
+        voiceAudio.pause();
+        voiceAudio.currentTime = 0;
+    } catch(e){}
+
+    runCinematic();
+});
 
     </script>
 </body>
+
 </html>
